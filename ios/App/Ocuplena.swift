@@ -119,7 +119,7 @@ final class Ventana: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScr
 
     // MARK: Inicio de sesión
     private func esAcceso(_ u: URL) -> Bool {
-        u.scheme == "https" && (u.host == "accounts.google.com" || (u.host?.hasSuffix(".supabase.co") == true && u.path == "/auth/v1/authorize"))
+        u.scheme == "https" && (u.host == "accounts.google.com" || u.host == "appleid.apple.com" || (u.host?.hasSuffix(".supabase.co") == true && u.path == "/auth/v1/authorize"))
     }
     /// Google no permite entrar desde una web incrustada: se usa la ventana segura del sistema.
     /// Lo que vuelve no sirve sin la clave que guarda esta aplicación.
