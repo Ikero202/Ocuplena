@@ -1,0 +1,24 @@
+# Sube las capturas a las fichas de App Store Connect. No envía nada a revisión.
+name: Subir capturas
+on: workflow_dispatch
+permissions: { contents: read }
+jobs:
+  capturas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with: { ruby-version: '3.3' }
+      - run: gem install fastlane --no-document
+      - env:
+          ASC_KEY: ${{ secrets.ASC_KEY }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          FASTLANE_SKIP_UPDATE_CHECK: '1'
+        run: |
+          set -e
+          umask 077; K="$RUNNER_TEMP/clave.json"; trap 'rm -f "$K"' EXIT
+          jq -n '{key_id:env.ASC_KEY_ID,issuer_id:env.ASC_ISSUER_ID,key:env.ASC_KEY,in_house:false}' > "$K"
+          for i in com.ocuplena.app com.ocuplena.negocios; do
+            fastlane deliver --api_key_path "$K" --app_identifier $i --app_version 1.0 --screenshots_path "$PWD/capturas/$i" --metadata_path "$RUNNER_TEMP/vacio" --overwrite_screenshots true --skip_binary_upload true --skip_metadata true --skip_app_version_update true --submit_for_review false --run_precheck_before_submit false --force true
+          done
