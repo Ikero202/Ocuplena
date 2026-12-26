@@ -1,0 +1,36 @@
+name: Aplicaciones
+on: { push: { branches: [main] }, workflow_dispatch: {} }
+permissions: { contents: read }
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.14.3' }
+      # Sin la clave de subida salen sin firmar; las de prueba (debug) se pueden instalar en un móvil
+      - run: gradle lintClientesRelease bundleRelease assembleDebug
+        working-directory: android
+      - uses: actions/upload-artifact@v4
+        with: { name: android, path: android/app/build/outputs, retention-days: 14 }
+  iphone:
+    # App Store solo admite aplicaciones hechas con Xcode 26 o posterior
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - run: xcodebuild -version && brew install xcodegen && xcodegen
+        working-directory: ios
+      # Sin cuenta de Apple solo se puede compilar para el simulador
+      - run: for s in Clientes Negocios; do xcodebuild -project Ocuplena.xcodeproj -scheme $s -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath fuera CODE_SIGNING_ALLOWED=NO build || exit 1; done
+        working-directory: ios
+      # Abre las dos en un iPhone simulado y guarda una foto de cada una
+      - run: |
+          ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;print(next(x['udid'] for v in json.load(sys.stdin)['devices'].values() for x in v if 'iPhone' in x['name']))")
+          xcrun simctl boot $ID; xcrun simctl bootstatus $ID; mkdir fotos
+          for a in fuera/Build/Products/Debug-iphonesimulator/*.app; do xcrun simctl install $ID "$a"; done
+          for b in app negocios; do xcrun simctl launch $ID com.ocuplena.$b; sleep 25; xcrun simctl io $ID screenshot fotos/$b.png; done
+        working-directory: ios
+      - uses: actions/upload-artifact@v4
+        with: { name: iphone, path: ios/fotos, retention-days: 14 }

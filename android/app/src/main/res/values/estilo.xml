@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="fondo">#E2ECF1</color>
+    <color name="marca">#2A3E4B</color>
+    <style name="Ocuplena" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:colorPrimary">@color/marca</item>
+        <item name="android:colorAccent">@color/marca</item>
+        <item name="android:windowBackground">@color/fondo</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+    <string name="sin_red">No hay conexión a internet.</string>
+    <string name="reintentar">Volver a intentarlo</string>
+    <string name="guardado">Guardado en Descargas.</string>
+    <string name="no_guardado">No se ha podido guardar el archivo.</string>
+</resources>

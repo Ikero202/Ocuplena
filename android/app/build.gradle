@@ -1,0 +1,42 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.ocuplena.movil'
+    compileSdk 36
+    defaultConfig {
+        minSdk 29
+        targetSdk 36
+        versionCode 1
+        versionName '1.0.0'
+        resourceConfigurations += ['es']
+    }
+    // Dos aplicaciones con el mismo código: clientes y negocios
+    flavorDimensions = ['para']
+    productFlavors {
+        clientes {
+            dimension 'para'
+            applicationId 'com.ocuplena.app'
+            resValue 'string', 'app_name', 'Ocuplena'
+            resValue 'string', 'inicio', 'https://app.ocuplena.com/'
+        }
+        negocios {
+            dimension 'para'
+            applicationId 'com.ocuplena.negocios'
+            resValue 'string', 'app_name', 'Ocuplena Negocios'
+            resValue 'string', 'inicio', 'https://business.ocuplena.com/'
+        }
+    }
+    // La clave de subida no se guarda en el proyecto: llega por variables de entorno
+    signingConfigs {
+        subida {
+            if (System.getenv('OCU_CLAVE')) {
+                storeFile file(System.getenv('OCU_CLAVE'))
+                storePassword System.getenv('OCU_CLAVE_PASE')
+                keyAlias 'ocuplena'
+                keyPassword System.getenv('OCU_CLAVE_PASE')
+            }
+        }
+    }
+    buildTypes { release { minifyEnabled false; if (System.getenv('OCU_CLAVE')) signingConfig signingConfigs.subida } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    sourceSets { main { assets.srcDirs = ['../../comun'] } }
+}
