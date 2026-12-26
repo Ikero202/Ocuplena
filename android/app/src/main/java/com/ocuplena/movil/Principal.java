@@ -58,7 +58,10 @@ public class Principal extends Activity {
         super.onCreate(b);
         inicio = getString(R.string.inicio);
         try (InputStream e = getAssets().open("puente.js")) {
-            puente = new String(e.readAllBytes(), StandardCharsets.UTF_8);
+            java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream();
+            byte[] t = new byte[8192];
+            for (int n; (n = e.read(t)) > 0; ) o.write(t, 0, n);
+            puente = new String(o.toByteArray(), StandardCharsets.UTF_8);
         } catch (Exception ignorado) { }
         FrameLayout caja = new FrameLayout(this);
         caja.setBackgroundColor(getColor(R.color.fondo));
@@ -123,8 +126,10 @@ public class Principal extends Activity {
         else moveTaskToBack(true);
     }
 
+    /** Solo para Android 12 y anteriores: después se usa OnBackInvokedDispatcher (arriba). */
     @Override
     @SuppressWarnings("deprecation")
+    @android.annotation.SuppressLint("GestureBackNavigation")
     public void onBackPressed() { atras(); }
 
     @Override
