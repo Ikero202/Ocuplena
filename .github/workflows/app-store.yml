@@ -1,0 +1,27 @@
+# Compila, firma y sube las dos aplicaciones a App Store Connect. No las envía a revisión.
+# Necesita tres secretos del repositorio: ASC_KEY (contenido del archivo .p8), ASC_KEY_ID y ASC_ISSUER_ID.
+name: Subir a App Store Connect
+on: workflow_dispatch
+permissions: { contents: read }
+jobs:
+  subir:
+    runs-on: macos-26
+    env: { EQUIPO: D5QBCUR35K }
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen && xcodegen
+        working-directory: ios
+      - name: Compila, firma y sube
+        working-directory: ios
+        env:
+          ASC_KEY: ${{ secrets.ASC_KEY }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set -eo pipefail
+          umask 077; K="$RUNNER_TEMP/clave.p8"; trap 'rm -f "$K"' EXIT; printf '%s\n' "$ASC_KEY" > "$K"
+          printf '{"method":"app-store-connect","destination":"upload","signingStyle":"automatic","teamID":"%s","uploadSymbols":true}' "$EQUIPO" | plutil -convert xml1 -o "$RUNNER_TEMP/opciones.plist" -
+          for s in Clientes Negocios; do
+            xcodebuild -project Ocuplena.xcodeproj -scheme $s -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/$s.xcarchive" DEVELOPMENT_TEAM=$EQUIPO CURRENT_PROJECT_VERSION=$GITHUB_RUN_NUMBER CODE_SIGNING_ALLOWED=NO archive
+            xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/$s.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/opciones.plist" -exportPath "$RUNNER_TEMP/$s" -allowProvisioningUpdates -authenticationKeyPath "$K" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+          done
