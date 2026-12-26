@@ -8,13 +8,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ruby/setup-ruby@v1
-        with: { ruby-version: '3.3' }
+        with: { ruby-version: '3.4' }
       - run: gem install fastlane --no-document
       - env:
           ASC_KEY: ${{ secrets.ASC_KEY }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           FASTLANE_SKIP_UPDATE_CHECK: '1'
+          FASTLANE_OPT_OUT_USAGE: '1'
         run: |
           set -e
           umask 077; K="$RUNNER_TEMP/clave.json"; trap 'rm -f "$K"' EXIT
