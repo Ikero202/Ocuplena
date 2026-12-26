@@ -5,10 +5,12 @@ on: workflow_dispatch
 permissions: { contents: read }
 jobs:
   subir:
-    runs-on: macos-26
+    runs-on: macos-latest
     env: { EQUIPO: D5QBCUR35K }
     steps:
       - uses: actions/checkout@v4
+      # App Store pide Xcode 26 o posterior
+      - run: xcodebuild -version && xcodebuild -version | grep -qE 'Xcode (2[6-9]|3)'
       - run: brew install xcodegen && xcodegen
         working-directory: ios
       - name: Compila, firma y sube
